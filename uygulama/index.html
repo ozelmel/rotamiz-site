@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotamız</title>
+<meta name="claude:search" content="Türkiye için grup gezi planlama uygulaması. Kendi çizdiği harita üzerinde ortak yer havuzu, oylama, saat saat günlük program, rota canlandırması, bütçe ve masraf paylaşımı var. Kahverengi yol tabelası görünümünde, solda panel sağda harita. Gezi planlayıcı, trip planner, masraf bölüşme.">
+<meta name="description" content="Yerleri birlikte seçin, oylayın, günün programı saat saat çıksın.">
+<link rel="stylesheet" href="css/app.css"></head>
+<body>
+<header><h1><button id="marka" data-a="sekme" data-k="grup">Rotamız</button></h1><div id="ust"></div></header>
+<main>
+<section id="hk" aria-label="Harita"><canvas id="harita" tabindex="0" role="application" aria-label="Türkiye haritası. Ok tuşlarıyla kaydırın, artı ve eksiyle yakınlaştırın."></canvas>
+<p id="yukle">Harita çiziliyor…</p>
+<p id="kay">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıcıları, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a></p><div id="hbtn"><button data-a="yakin" data-n="1" aria-label="Yakınlaştır">+</button><button data-a="yakin" data-n="-1" aria-label="Uzaklaştır">&minus;</button><button data-a="katman" data-k="ulasim" aria-pressed="false" title="Durakları göster">Durak</button><button data-a="katman" data-k="park" aria-pressed="false" title="Otoparkları göster">Park</button><button data-a="buyut" id="buyut" aria-pressed="false">Büyüt</button></div>
+<div id="kart" hidden></div>
+<div id="simb" hidden></div>
+</section>
+<section id="panel" aria-live="off" tabindex="-1"></section>
+<nav id="tab" aria-label="Bölümler"></nav>
+</main>
+<dialog id="dlg"></dialog><div id="bildir" role="status"></div><datalist id="yerl"></datalist>
+<script type="module" src="js/app.js"></script>
+</body></html>
