@@ -29,6 +29,10 @@ export function uyarla(g = {}) {
   if (g.yas === "18" && !c.length) { u.kat *= .92; u.ek.gezme = (u.ek.gezme || 0) + 6; u.not.push("Genç grup: duraklar kısaldı, çarşı ve sahil öne geçti."); }
   if (g.durum === "cift" && !c.length) { u.ek.deniz = 8; u.ek.doga = 5; u.ek.gezme = 5; u.not.push("Çift programı: manzara ve sahil öne geçti, akşam yemeği uzadı."); u.aksam = 20; }
   if (g.durum === "bekar" && !c.length) { u.ek.carsi = 6; u.ek.gezme = (u.ek.gezme || 0) + 4; u.not.push("Bekar grubu: kalabalık, sosyal duraklar öne geçti."); }
+  const I = g.ihtiyac || [];
+  if (I.includes("tekerlek")) { u.kat *= 1.15; u.mola ||= 120; u.uzunCeza = 1; u.not.push("Tekerlekli sandalye var: duraklara pay eklendi, uygun olmadığını yazdığınız yerler geriye düştü."); }
+  if (I.includes("araba")) { u.kat *= kucuk ? 1 : 1.08; u.not.push("Bebek arabası var: uygun olmadığını yazdığınız yerler geriye düştü."); }
+  if (I.includes("hayvan")) { u.ek = { ...u.ek, doga: (u.ek.doga || 0) + 8, deniz: (u.ek.deniz || 0) + 6 }; u.not.push("Evcil hayvan var: açık alanlar öne geçti. Kapalı yerlere gitmeden önce sorun."); }
   return u;
 }
 const MANZARA = new Set(["deniz", "doga", "gezme"]);
@@ -44,12 +48,12 @@ export function mekanSec(yemek, p, ogun, f, kul, tur, R = [3, 8, 20], sure) {
   for (const zor of f === "hepsi" ? [0] : [1, 0]) for (const r of R) {
     let en = null; const L = [];
     for (const m of yemek) {
-      if (Math.abs(m.y - p.y) > .2 || kul.has(m.id) || !T.has(m.t)) continue; if (zor && !m.f.includes(f)) continue; if (tur && ogun !== "kahve" && ogun !== "kahvalti" && m.t !== tur) continue;
+      if (Math.abs(m.y - p.y) > .2 || kul.has(m.id) || m.uymaz || !T.has(m.t)) continue; if (zor && !m.f.includes(f)) continue; if (tur && ogun !== "kahve" && ogun !== "kahvalti" && m.t !== tur) continue;
       const d = havaKm(m, p) - (m.oy || 0) * 2 + (f !== "A" && ZINCIR.test(m.ad) ? 1.5 : 0); if (havaKm(m, p) < r) L.push([d, m]);
     }
     L.sort((a, b) => a[0] - b[0]); en = L[0]?.[1]; // kuş uçuşu yakın ama yolu uzun olanı ele
     if (sure && L.length) { let w = 1e9; for (const [d, m] of L.slice(0, 8)) { const t = sure(m) + d * 2; if (t < w) { w = t; en = m; } } if (r === R[0] && ogun === "kahvalti" && L.length > 1 && w > 24 || sure(en) > UZAK) en = null; }
-    if (!en && ogun === "kahvalti" && r === R[0]) { let e = null, w = 4; for (const m of yemek) if (m.t === "kahve" && !kul.has(m.id) && !ZINCIR.test(m.ad) && (!zor || m.f.includes(f))) { const d = havaKm(m, p); if (d < w) { w = d; e = m; } } if (e) return { ...e, tam: !!zor || f === "hepsi", kafe: true }; }
+    if (!en && ogun === "kahvalti" && r === R[0]) { let e = null, w = 4; for (const m of yemek) if (m.t === "kahve" && !m.uymaz && !kul.has(m.id) && !ZINCIR.test(m.ad) && (!zor || m.f.includes(f))) { const d = havaKm(m, p); if (d < w) { w = d; e = m; } } if (e) return { ...e, tam: !!zor || f === "hepsi", kafe: true }; }
     if (en) return { ...en, tam: !!zor || f === "hepsi" };
   }
   return tur ? mekanSec(yemek, p, ogun, f, kul, null, R, sure) : null;
@@ -70,7 +74,7 @@ export function planla(D, o) {
   const { ag, ulasim, yemek } = D, T = TEMPO[o.tempo], A = AGIRLIK[o.agirlik].w, U = uyarla(o.grup), kat = T.kat * U.kat, bas = o.bas, bit = Math.min(o.bit, Math.max(U.sonSaat, bas + 120));
   const B = { ...o.baslangic, id: "B" }, S = { ...o.bitis, id: "S" }, L = new Map();
   const git = (a, b) => { const k = a.id + ">" + b.id; let l = L.get(k); if (!l) L.set(k, l = bacak(ag, ulasim, a, b, o.mod)); return l; };
-  const dur = y => Math.max(15, Math.round(y.dk * kat / 5) * 5), puan = y => 18 + (y.oy ?? .5) * 80 + (A[y.t] || 0) * 30 + (U.ek[y.t] || 0) + (y.c ? U.ek.k || 0 : 0) + Math.max(0, 6 - (y.s || 0)) * 4 - (o.yagmur && (y.t === "doga" || y.t === "deniz") ? 45 : 0) + (o.yagmur && (y.t === "tarih" || y.t === "carsi") ? 12 : 0) - (U.uzunCeza && y.dk > 110 ? 14 : 0);
+  const dur = y => Math.max(15, Math.round(y.dk * kat / 5) * 5), puan = y => Math.max(4, 18 + (y.oy ?? .5) * 80 + (A[y.t] || 0) * 30 + (U.ek[y.t] || 0) + (y.c ? U.ek.k || 0 : 0) + Math.max(0, 6 - (y.s || 0)) * 4 - (o.yagmur && (y.t === "doga" || y.t === "deniz") ? 45 : 0) + (o.yagmur && (y.t === "tarih" || y.t === "carsi") ? 12 : 0) - (U.uzunCeza && y.dk > 110 ? 14 : 0) - (y.uymaz ? 60 : 0));
   const aday = o.yerler.map(y => ({ ...y, n: undefined, puan: puan(y), sure: dur(y) }));
   const ogunler = q => { const r = []; if (bas <= 570 && q >= 300) r.push("kahvalti"); if (bas <= 780 && bit >= 840 && q >= 240) r.push("ogle"); if (bit - bas >= 420 || U.mola || o.agirlik === "yeme") r.push("kahve"); if (bit >= 1200 && q >= 300) r.push("aksam"); return r; }, plOgun = ogunler(bit - bas);
   const rez = plOgun.reduce((s, k) => s + OGUN[k].dk * (kat > 1 ? 1.1 : 1) + 8, 0);

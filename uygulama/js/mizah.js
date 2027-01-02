@@ -11,6 +11,7 @@ const M = {
   cift: ["Fotoğrafı üç kere çektirin, ilki hep gözler kapalı.", "'Fark etmez, sen seç' cevabı oylamada sayılmaz."],
   bekar: ["Hesabı kim ödeyecek sorusunu Kasa sekmesi çözdü, romantizm size kaldı.", "Grup fotoğrafında en uzun boylu arkaya."],
   "65": ["Çay molası bir öneri değil, haktır.", "Bankı olan manzara, banksız manzaradan iyidir."],
+  hayvan: ["Patili üyenin oy hakkı yok ama veto bakışı var.", "Rotayı siz çizdiniz, kokusunu o bulacak."],
   "18": ["Uyuyan kalkar, gelmeyen oyunu kaybeder."],
   genel: ["Beş dakikaya iniyorum diyen, on beş dakikaya iniyor.", "Yolu bilen arkadaşınıza bu kez haritayı gösterin.", "Kahvaltı uzarsa tarih bekler, o alışık."]
 };
@@ -21,6 +22,7 @@ export function satirlar(sev, grup, uyeler, gun = 0, gizli = []) {
   if (!sev) return []; const r = [], c = grup.cocuk || [];
   const e = c.some(x => x.cins === "e" && x.yas !== "0-3"), k = c.some(x => x.cins === "k" && x.yas !== "0-3");
   if (e) r.push(M.erkek[0]); if (k) r.push(sec(M.kiz, gun)); if (c.some(x => x.yas === "0-3")) r.push(sec(M.bebek, gun)); if (c.some(x => x.yas === "13-17")) r.push(M.ergen[0]); if (c.length) r.push(sec(M.cocuk, gun + 1));
+  if (grup.ihtiyac?.includes("hayvan")) r.push(sec(M.hayvan, gun));
   if (!c.length && M[grup.durum]) r.push(sec(M[grup.durum], gun)); if (M[grup.yas]) r.push(sec(M[grup.yas], gun));
   for (const u of uyeler) { const m = u.meslek && MES.find(x => x[0].test(u.meslek)); if (m) r.push(`${u.ad}, ${m[1]}`); if (u.memleket && MUTFAK[u.memleket]) r.push(`${u.memleket} mutfağıyla büyüyen ${u.ad} için çıta: ${MUTFAK[u.memleket]}.`); }
   r.push(sec(M.genel, gun)); for (let i = r.length; i--;) if (gizli.includes(r[i])) r.splice(i, 1); if (!r.length) return r; if (sev === 1) { const a = r.splice(Math.abs(gun) % Math.max(1, r.length - 1), 1); return e && a[0] !== M.erkek[0] ? [M.erkek[0], a[0]] : a; }
